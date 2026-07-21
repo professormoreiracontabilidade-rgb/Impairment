@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Impairment - Professor Moreira</title>
+  <style>
+    :root{
+      --bg:#07111f;
+      --card:#0f1f34;
+      --card2:#132943;
+      --accent:#f59e0b;
+      --accent2:#fbbf24;
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --green:#22c55e;
+      --red:#ef4444;
+      --blue:#38bdf8;
+      --line:rgba(255,255,255,.10);
+      --shadow:0 16px 45px rgba(0,0,0,.30);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(245,158,11,.16), transparent 28%),
+        linear-gradient(180deg,#07111f 0%,#0b1627 100%);
+      color:var(--text);
+    }
+    body{display:flex;justify-content:center}
+    .app{
+      width:100%;
+      max-width:520px;
+      min-height:100vh;
+      position:relative;
+      overflow:hidden;
+    }
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:20;
+      padding:12px 14px 10px;
+      background:rgba(7,17,31,.92);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      font-weight:900;font-size:20px;
+      color:#111827;
+      background:linear-gradient(135deg,var(--accent2),var(--accent));
+      box-shadow:0 8px 20px rgba(245,158,11,.28);
+    }
+    .brand h1{font-size:15px;margin:0;line-height:1.2}
+    .brand p{font-size:12px;margin:4px 0 0;color:var(--muted)}
+    .progress-wrap{
+      display:flex;align-items:center;gap:10px;margin-top:11px;
+    }
+    .progress{
+      height:8px;flex:1;background:rgba(255,255,255,.09);
+      border-radius:999px;overflow:hidden;
+    }
+    .progress > span{
+      display:block;height:100%;width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      transition:width .35s ease;
+    }
+    .counter{font-size:12px;color:var(--muted);min-width:42px;text-align:right}
+    .screen{
+      display:none;
+      padding:18px 16px 112px;
+      min-height:calc(100vh - 92px);
+      animation:fade .25s ease;
+    }
+    .screen.active{display:block}
+    @keyframes fade{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .hero{
+      min-height:66vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      text-align:center;
+    }
+    .eyebrow{
+      display:inline-block;
+      align-self:center;
+      font-size:12px;font-weight:800;letter-spacing:.12em;
+      text-transform:uppercase;
+      color:#111827;background:var(--accent2);
+      border-radius:999px;padding:8px 12px;
+      margin-bottom:18px;
+    }
+    h2{font-size:29px;line-height:1.1;margin:0 0 14px}
+    h3{font-size:21px;line-height:1.2;margin:0 0 12px}
+    p{font-size:16px;line-height:1.55;color:var(--muted);margin:8px 0}
+    .highlight{color:var(--accent2);font-weight:800}
+    .card{
+      background:linear-gradient(180deg,var(--card2),var(--card));
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:18px;
+      margin:14px 0;
+      box-shadow:var(--shadow);
+    }
+    .card.simple{box-shadow:none}
+    .big-icon{
+      width:76px;height:76px;border-radius:24px;
+      margin:0 auto 18px;
+      display:grid;place-items:center;
+      font-size:34px;
+      background:rgba(245,158,11,.14);
+      border:1px solid rgba(245,158,11,.30);
+    }
+    .formula{
+      text-align:center;
+      padding:18px 12px;
+      border-radius:18px;
+      background:rgba(245,158,11,.10);
+      border:1px solid rgba(245,158,11,.32);
+      font-size:18px;
+      line-height:1.45;
+      font-weight:800;
+      color:#fff7ed;
+      margin:16px 0;
+    }
+    .compare{
+      display:grid;grid-template-columns:1fr 42px 1fr;align-items:center;gap:8px;
+      margin:16px 0;
+    }
+    .value-box{
+      border-radius:18px;padding:16px 10px;text-align:center;
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+    }
+    .value-box small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+    .value-box strong{font-size:21px}
+    .sign{font-size:28px;text-align:center;font-weight:900;color:var(--accent2)}
+    .badge{
+      display:inline-flex;align-items:center;gap:7px;
+      border-radius:999px;padding:8px 11px;font-size:13px;font-weight:800;
+      margin-top:8px;
+    }
+    .bad{background:rgba(239,68,68,.15);color:#fecaca;border:1px solid rgba(239,68,68,.28)}
+    .good{background:rgba(34,197,94,.15);color:#bbf7d0;border:1px solid rgba(34,197,94,.28)}
+    .info{background:rgba(56,189,248,.14);color:#bae6fd;border:1px solid rgba(56,189,248,.28)}
+    .step{
+      display:flex;gap:13px;align-items:flex-start;margin:14px 0;
+    }
+    .num{
+      width:34px;height:34px;border-radius:12px;flex:0 0 34px;
+      display:grid;place-items:center;font-weight:900;
+      background:var(--accent);color:#111827;
+    }
+    .step strong{display:block;margin:2px 0 4px}
+    .step p{font-size:14px;margin:0}
+    .result{
+      border-radius:18px;padding:17px;text-align:center;
+      background:rgba(239,68,68,.10);
+      border:1px solid rgba(239,68,68,.30);
+      margin-top:14px;
+    }
+    .result strong{display:block;font-size:24px;color:#fecaca;margin-top:5px}
+    .journal{
+      background:#07111f;border-radius:18px;padding:14px;border:1px solid var(--line);margin-top:13px
+    }
+    .entry{
+      display:grid;grid-template-columns:1fr auto;gap:10px;
+      padding:10px 0;border-bottom:1px dashed var(--line);
+      font-size:14px;
+    }
+    .entry:last-child{border-bottom:0}
+    .entry .debit{color:#fde68a}
+    .entry .credit{color:#bae6fd}
+    .mini-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+    }
+    .mini{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:16px;padding:13px;
+    }
+    .mini small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+    .mini strong{font-size:17px}
+    .quiz-option{
+      width:100%;
+      text-align:left;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      border-radius:16px;
+      padding:14px;
+      margin:8px 0;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .quiz-option.correct{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.14)}
+    .quiz-option.wrong{border-color:rgba(239,68,68,.65);background:rgba(239,68,68,.14)}
+    .feedback{
+      display:none;margin-top:12px;padding:14px;border-radius:16px;font-size:14px;line-height:1.45
+    }
+    .feedback.show{display:block}
+    .feedback.ok{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.30);color:#dcfce7}
+    .feedback.no{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.30);color:#fee2e2}
+    .nav{
+      position:fixed;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:100%;
+      max-width:520px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+      background:rgba(7,17,31,.94);
+      backdrop-filter:blur(12px);
+      border-top:1px solid var(--line);
+      z-index:25;
+    }
+    button.navbtn{
+      border:0;border-radius:16px;padding:15px 12px;
+      font-size:15px;font-weight:900;cursor:pointer;
+    }
+    .prev{background:#1e293b;color:#e2e8f0}
+    .next{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#111827}
+    button:disabled{opacity:.38;cursor:not-allowed}
+    .checklist{padding:0;margin:12px 0;list-style:none}
+    .checklist li{
+      position:relative;padding:10px 10px 10px 36px;
+      border-bottom:1px solid var(--line);color:var(--muted);line-height:1.4
+    }
+    .checklist li:before{
+      content:"✓";position:absolute;left:8px;top:10px;color:var(--green);font-weight:900
+    }
+    .footer-note{text-align:center;font-size:12px;color:#94a3b8;margin-top:18px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">PM</div>
+      <div>
+        <h1>Curso de Contabilidade Professor Moreira</h1>
+        <p>Impairment • CPC 01</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress"><span id="bar"></span></div>
+      <div class="counter" id="counter">1/10</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen active">
+      <div class="hero">
+        <span class="eyebrow">Aula interativa</span>
+        <div class="big-icon">📉</div>
+        <h2>Perda por desvalorização de ativo</h2>
+        <p>Aprenda de forma simples o que é <span class="highlight">impairment</span>, quando ocorre e como calcular.</p>
+        <div class="card simple">
+          <p><strong>Objetivo:</strong> impedir que um ativo fique registrado por valor superior ao que a empresa consegue recuperar.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>1. O que é impairment?</h3>
+      <div class="card">
+        <p>É a redução do valor de um ativo quando seu <span class="highlight">valor contábil</span> é maior que seu <span class="highlight">valor recuperável</span>.</p>
+        <div class="formula">
+          Valor contábil &gt; Valor recuperável<br>
+          = existe perda
+        </div>
+        <span class="badge bad">⚠ Reconhecer desvalorização</span>
+      </div>
+      <div class="card simple">
+        <p>Em outras palavras: a contabilidade precisa ajustar o ativo para o valor que realmente pode ser recuperado pelo uso ou pela venda.</p>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>2. Valor contábil</h3>
+      <div class="card">
+        <p>É o valor pelo qual o ativo aparece no Balanço Patrimonial.</p>
+        <div class="formula">
+          Custo do ativo<br>
+          − Depreciação acumulada<br>
+          − Perdas anteriores
+        </div>
+        <div class="mini-grid">
+          <div class="mini"><small>Custo</small><strong>R$ 150.000</strong></div>
+          <div class="mini"><small>Depreciação</small><strong>R$ 50.000</strong></div>
+        </div>
+        <div class="result" style="background:rgba(56,189,248,.10);border-color:rgba(56,189,248,.30)">
+          Valor contábil
+          <strong style="color:#bae6fd">R$ 100.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>3. Valor recuperável</h3>
+      <div class="card">
+        <p>É o <strong>maior</strong> entre dois valores:</p>
+        <div class="step">
+          <div class="num">A</div>
+          <div><strong>Valor justo líquido de despesas de venda</strong><p>Quanto seria obtido na venda, descontadas as despesas.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">B</div>
+          <div><strong>Valor em uso</strong><p>Valor presente dos fluxos de caixa esperados pelo uso do ativo.</p></div>
+        </div>
+        <div class="formula">Valor recuperável = maior entre A e B</div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>4. Comparação necessária</h3>
+      <div class="card">
+        <div class="compare">
+          <div class="value-box"><small>Valor contábil</small><strong>R$ 100 mil</strong></div>
+          <div class="sign">&gt;</div>
+          <div class="value-box"><small>Valor recuperável</small><strong>R$ 70 mil</strong></div>
+        </div>
+        <div class="result">
+          Perda por desvalorização
+          <strong>R$ 30.000</strong>
+        </div>
+        <div class="formula">Perda = Valor contábil − Valor recuperável</div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>5. Exemplo completo</h3>
+      <div class="card">
+        <div class="step"><div class="num">1</div><div><strong>Valor contábil</strong><p>R$ 120.000</p></div></div>
+        <div class="step"><div class="num">2</div><div><strong>Valor justo líquido</strong><p>R$ 82.000</p></div></div>
+        <div class="step"><div class="num">3</div><div><strong>Valor em uso</strong><p>R$ 90.000</p></div></div>
+        <div class="step"><div class="num">4</div><div><strong>Valor recuperável</strong><p>Maior entre R$ 82.000 e R$ 90.000 = R$ 90.000</p></div></div>
+        <div class="result">
+          Perda = 120.000 − 90.000
+          <strong>R$ 30.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>6. Lançamento contábil</h3>
+      <div class="card">
+        <p>A perda é reconhecida como despesa no resultado.</p>
+        <div class="journal">
+          <div class="entry"><span class="debit">D – Perda por desvalorização</span><strong>R$ 30.000</strong></div>
+          <div class="entry"><span class="credit">C – Perda acumulada por desvalorização</span><strong>R$ 30.000</strong></div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini"><small>Antes</small><strong>R$ 120.000</strong></div>
+          <div class="mini"><small>Depois</small><strong>R$ 90.000</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>7. Quando pode acontecer?</h3>
+      <div class="card">
+        <ul class="checklist">
+          <li>Queda relevante no valor de mercado.</li>
+          <li>Obsolescência ou dano físico.</li>
+          <li>Mudanças tecnológicas ou econômicas.</li>
+          <li>Desempenho pior do que o esperado.</li>
+          <li>Redução dos fluxos de caixa futuros.</li>
+          <li>Decisão de descontinuar ou vender uma operação.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>8. Situação sem perda</h3>
+      <div class="card">
+        <div class="compare">
+          <div class="value-box"><small>Valor contábil</small><strong>R$ 80 mil</strong></div>
+          <div class="sign">&lt;</div>
+          <div class="value-box"><small>Valor recuperável</small><strong>R$ 95 mil</strong></div>
+        </div>
+        <span class="badge good">✓ Não existe impairment</span>
+        <p style="margin-top:15px">O ativo continua contabilizado por R$ 80.000. Não se aumenta o ativo apenas porque o valor recuperável é maior.</p>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>9. Teste rápido</h3>
+      <div class="card">
+        <p>Um equipamento possui valor contábil de R$ 200.000, valor justo líquido de R$ 150.000 e valor em uso de R$ 170.000. Qual é a perda?</p>
+        <button class="quiz-option" onclick="answer(this,false)">A) R$ 20.000</button>
+        <button class="quiz-option" onclick="answer(this,true)">B) R$ 30.000</button>
+        <button class="quiz-option" onclick="answer(this,false)">C) R$ 50.000</button>
+        <button class="quiz-option" onclick="answer(this,false)">D) R$ 170.000</button>
+        <div id="feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <section class="screen">
+      <h3>10. Resumo final</h3>
+      <div class="card">
+        <div class="formula">
+          Valor recuperável = maior entre:<br>
+          valor justo líquido e valor em uso
+        </div>
+        <div class="formula">
+          Se valor contábil &gt; valor recuperável:<br>
+          reconhecer a perda
+        </div>
+        <ul class="checklist">
+          <li>A perda reduz o valor do ativo.</li>
+          <li>A contrapartida normalmente é uma despesa.</li>
+          <li>O objetivo é evitar ativo superavaliado.</li>
+          <li>A norma principal é o CPC 01.</li>
+        </ul>
+        <p class="footer-note">Curso de Contabilidade Professor Moreira<br>WhatsApp: 61 98532-3574</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button class="navbtn prev" id="prev" onclick="change(-1)">← Anterior</button>
+    <button class="navbtn next" id="next" onclick="change(1)">Próxima →</button>
+  </nav>
+</div>
+
+<script>
+  const screens = [...document.querySelectorAll('.screen')];
+  let current = 0;
+
+  function render(){
+    screens.forEach((s,i)=>s.classList.toggle('active',i===current));
+    document.getElementById('counter').textContent = `${current+1}/${screens.length}`;
+    document.getElementById('bar').style.width = `${((current+1)/screens.length)*100}%`;
+    document.getElementById('prev').disabled = current===0;
+    document.getElementById('next').textContent = current===screens.length-1 ? 'Recomeçar ↻' : 'Próxima →';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function change(direction){
+    if(current===screens.length-1 && direction===1){
+      current=0;
+    }else{
+      current=Math.min(screens.length-1,Math.max(0,current+direction));
+    }
+    render();
+  }
+
+  function answer(btn,isCorrect){
+    document.querySelectorAll('.quiz-option').forEach(b=>{
+      b.disabled=true;
+      if(b.textContent.startsWith('B)')) b.classList.add('correct');
+    });
+    const fb=document.getElementById('feedback');
+    if(isCorrect){
+      btn.classList.add('correct');
+      fb.className='feedback show ok';
+      fb.innerHTML='<strong>Correto!</strong><br>O valor recuperável é R$ 170.000, pois é o maior entre R$ 150.000 e R$ 170.000. Logo, a perda é R$ 200.000 − R$ 170.000 = R$ 30.000.';
+    }else{
+      btn.classList.add('wrong');
+      fb.className='feedback show no';
+      fb.innerHTML='<strong>Resposta incorreta.</strong><br>Primeiro escolha o maior valor recuperável: R$ 170.000. Depois calcule: R$ 200.000 − R$ 170.000 = R$ 30.000.';
+    }
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight') change(1);
+    if(e.key==='ArrowLeft') change(-1);
+  });
+
+  render();
+</script>
+</body>
+</html>
